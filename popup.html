@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TB Mines AI // Hacker HUD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:320px;font-family:"Inter","Segoe UI",system-ui,sans-serif;background:linear-gradient(168deg,#050a12,#03060c 58%,#061318);color:#e2fef2;user-select:none}
+.wrap{position:relative;padding:12px;border:1px solid rgba(0,255,136,.42)}
+.hc{position:absolute;width:9px;height:9px;border-color:#00e5ff;pointer-events:none}
+.tl{top:4px;left:4px;border-top:2px solid;border-left:2px solid}
+.tr{top:4px;right:4px;border-top:2px solid;border-right:2px solid}
+.bl{bottom:4px;left:4px;border-bottom:2px solid;border-left:2px solid}
+.br{bottom:4px;right:4px;border-bottom:2px solid;border-right:2px solid}
+.hd{display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid rgba(0,255,136,.2)}
+.hd img{width:36px;height:36px;border-radius:10px;padding:2px;background:linear-gradient(135deg,#00ff88,#00e5ff);box-shadow:0 0 14px rgba(0,255,136,.45)}
+.tt{font:900 12px/1.1 monospace;color:#fff;letter-spacing:.6px}
+.tt span{color:#00ff88}
+.sub{font:700 8px/1 monospace;color:#64748b;margin-top:3px;letter-spacing:.6px}
+.dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 8px #ff3b5c}
+.dot.on{background:#00ff88;box-shadow:0 0 10px #00ff88}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.stat{background:rgba(2,6,14,.9);border:1px solid rgba(0,255,136,.18);border-radius:8px;padding:6px 2px;text-align:center}
+.stat b{display:block;font:900 11px/1.1 monospace;color:#00ff88}
+.stat span{font:700 6.5px/1 monospace;color:#64748b;letter-spacing:.6px}
+.box{margin-top:9px;padding:8px 9px;border-radius:10px;background:linear-gradient(100deg,rgba(0,255,136,.11),rgba(0,229,255,.04));border:1px solid rgba(0,255,136,.38)}
+.lbl{font:900 8px/1 monospace;color:#00ff88;letter-spacing:.9px;margin-bottom:4px}
+#best{font:900 15px/1.2 monospace;letter-spacing:3px;color:#fff;text-shadow:0 0 10px rgba(0,255,136,.55)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}
+input,select{width:100%;background:rgba(2,6,13,.92);border:1px solid rgba(148,163,184,.22);border-radius:7px;color:#00ff88;font:800 10.5px/1.2 monospace;padding:6px;text-align:center;outline:none}
+select{color:#22d3ee;border-color:rgba(0,255,136,.26)}
+input:focus,select:focus{border-color:#00e5ff;box-shadow:0 0 0 2px rgba(0,229,255,.15)}
+.full{grid-column:span 3;color:#e2e8f0}
+button{width:100%;border:0;border-radius:8px;padding:9px;font:900 10px/1 monospace;cursor:pointer;letter-spacing:.4px}
+.btn-main{background:linear-gradient(95deg,#00e676,#00e5ff);color:#02120b;box-shadow:0 4px 16px rgba(0,255,136,.28)}
+.btn-main.stop{background:linear-gradient(95deg,#ff3b5c,#ff7088);color:#1a0206;box-shadow:0 4px 16px rgba(255,59,92,.32)}
+.btn-alt{background:rgba(0,229,255,.12);color:#22d3ee;border:1px solid rgba(0,229,255,.4)}
+.btn-ghost{background:rgba(255,255,255,.04);color:#94a3b8;border:1px solid rgba(255,255,255,.1)}
+.row{display:flex;gap:5px;margin-top:7px}
+.ft{margin-top:9px;text-align:center;font:700 7.5px/1 monospace;color:#475569}
+#log{display:none;max-height:150px;overflow:auto;margin-top:8px;background:#02050a;border:1px solid rgba(0,255,136,.32);border-radius:8px;padding:6px;color:#00ff88;font:8.5px/1.4 monospace;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="hc tl"></span><span class="hc tr"></span>
+  <span class="hc bl"></span><span class="hc br"></span>
+
+  <div class="hd">
+    <img src="icon48.png" alt="logo">
+    <div>
+      <div class="tt">TB_MINES <span>// AI</span></div>
+      <div class="sub">HACKER MATRIX HUD · NOTEX + SKIP3</div>
+    </div>
+    <div id="dot" class="dot"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stStatus">--</b><span>STATUS</span></div>
+    <div class="stat"><b id="stRounds">0</b><span>ROUNDS</span></div>
+    <div class="stat"><b id="stRand">0</b><span>BETS</span></div>
+    <div class="stat"><b id="stConf" style="color:#22d3ee;">--</b><span>CONF</span></div>
+  </div>
+
+  <div class="box">
+    <div class="lbl">// NEXT_BEST_TILES</div>
+    <div id="best">--</div>
+  </div>
+
+  <div class="grid">
+    <input id="fBet" type="number" min="1" step="1" title="Bet amount">
+    <input id="fMines" type="number" min="1" max="10" step="1" title="Mine count">
+    <input id="fPicks" type="number" min="1" max="24" step="1" title="Tiles per round">
+    <input id="fDelay" type="number" min="100" step="100" title="Bet-to-pick delay">
+    <input id="fReveal" type="number" min="100" step="100" title="Reveal gap">
+    <input id="fMax" type="number" min="0" step="1" title="Max rounds">
+    <select id="fMode" title="Prediction mode">
+      <option value="mix">MIX</option>
+      <option value="notex">NOTEX</option>
+      <option value="skip3">SKIP3</option>
+    </select>
+    <select id="fMart" title="Martingale on loss">
+      <option value="0">MART OFF</option>
+      <option value="1">MART ON</option>
+    </select>
+    <input id="fMartMult" type="number" min="1.1" step="0.1" title="Martingale multiplier">
+    <input id="fBombs" class="full" type="text" placeholder="Manual bombs: 3 12 17">
+  </div>
+
+  <div class="row">
+    <button id="btnApply" class="btn-alt">APPLY SETTINGS</button>
+    <button id="btnBombs" class="btn-alt">SET AI</button>
+  </div>
+
+  <div class="row">
+    <button id="btnStart" class="btn-main">START AUTOBET</button>
+  </div>
+
+  <div class="row">
+    <button id="btnScan" class="btn-ghost">REFRESH</button>
+    <button id="btnReset" class="btn-ghost">RESET DATA</button>
+  </div>
+
+  <div class="row">
+    <button id="btnDebug" class="btn-ghost">DEBUG: OFF</button>
+    <button id="btnCopy" class="btn-ghost">COPY DEBUG</button>
+  </div>
+  <div id="log"></div>
+
+  <div class="ft">Token is never stored by this extension.</div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

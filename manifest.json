@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "TB Mines AI Autobet",
+  "short_name": "TBAI",
+  "version": "1.0.0",
+  "description": "NOTEX transition AI + Skip-3 replay predictor with safe-tile autobet for TB Mines.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://game.tbgameloader.com/*",
+    "https://*.tbgameloader.com/*",
+    "https://*.jaiclub44.com/*",
+    "https://*.cogameloader.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["logo.png", "icon48.png"],
+      "matches": [
+        "https://game.tbgameloader.com/*",
+        "https://*.tbgameloader.com/*",
+        "https://*.jaiclub44.com/*",
+        "https://*.cogameloader.com/*"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "TB Mines AI Autobet",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://game.tbgameloader.com/*",
+        "https://*.tbgameloader.com/*",
+        "https://*.jaiclub44.com/*",
+        "https://*.cogameloader.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://game.tbgameloader.com/*",
+        "https://*.tbgameloader.com/*",
+        "https://*.jaiclub44.com/*",
+        "https://*.cogameloader.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ]
+}
